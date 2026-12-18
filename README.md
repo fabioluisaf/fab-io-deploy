@@ -1,7 +1,7 @@
 # gerenciador-gastos-deploy
 
 Manifests Kubernetes do ambiente de **produção** do Fab.io (a central de apps, o gerenciador de gastos e os alongamentos), aplicados pelo **Argo CD** (GitOps).
-Este repositório não é editado na mão no dia a dia: quem altera as tags das imagens é o workflow **Release** dos repositórios de código.
+Este repositório não é editado na mão no dia a dia: quem altera as tags das imagens é o workflow **Deploy** dos repositórios de código.
 
 - Namespace: `fab-io-prod`
 - Endereço: http://localhost:8082
@@ -12,14 +12,15 @@ O desenvolvimento roda na máquina local (run config da IDE + `npm start`), fora
 ## Fluxo
 
 ```
+push na main                    ->  CI: testes (automático)
 git tag X.Y.Z && git push origin X.Y.Z
-Pipeline (manual, na tag X.Y.Z)  ->  testes + imagem ghcr.io/...:X.Y.Z
-Release  (manual, na tag X.Y.Z)  ->  commit neste repositório + GitHub Release X.Y.Z
+Build  (manual, na tag X.Y.Z)    ->  testes + imagem ghcr.io/...:X.Y.Z
+Deploy (manual, na tag X.Y.Z)    ->  commit neste repositório + GitHub Release X.Y.Z
 Argo CD                          ->  detecta o commit e atualiza o namespace
 ```
 
-Rode a Pipeline e a Release separadamente em cada repositório (backends e frontend).
-Rodar a Release em uma tag antiga faz rollback para aquela versão.
+Rode o Build e o Deploy separadamente em cada repositório (backends e frontend).
+Rodar o Deploy em uma tag antiga faz rollback para aquela versão.
 
 ## Estrutura
 
@@ -35,8 +36,8 @@ argocd/            Application do Argo CD (aplicada uma única vez)
 
 1. Crie um **fine-grained personal access token** com acesso apenas ao repositório `gerenciador-gastos-deploy` e a permissão **Contents** com acesso **Read and write**.
 2. Nos repositórios `gerenciador-gastos`, `alongamentos-backend` e `fab-io-frontend-angular`, crie o secret `DEPLOY_TOKEN` com esse token (*Settings > Secrets and variables > Actions*).
-3. Depois da primeira Pipeline de cada repositório, deixe os pacotes públicos no GHCR (*perfil > Packages > pacote > Package settings > Change visibility*), para o cluster baixar as imagens sem credencial.
-4. (Opcional) Em *Settings > Environments > prod* do backend e do frontend, adicione você como *required reviewer* para exigir aprovação antes de cada release.
+3. Depois do primeiro Build de cada repositório, deixe os pacotes públicos no GHCR (*perfil > Packages > pacote > Package settings > Change visibility*), para o cluster baixar as imagens sem credencial.
+4. (Opcional) Em *Settings > Environments > prod* do backend e do frontend, adicione você como *required reviewer* para exigir aprovação antes de cada deploy.
 
 ### 2. Cluster
 
@@ -105,7 +106,7 @@ kubectl apply -f argocd/
 
 - Logs: abra a aplicação, clique no pod e vá na aba **Logs**.
 - O Argo CD consulta este repositório a cada ~3 minutos; para aplicar na hora, clique em **Refresh**.
-- Rollback: rode a Release numa tag anterior. O **History and rollback** do Argo CD não funciona com o sync automático ligado.
+- Rollback: rode o Deploy numa tag anterior. O **History and rollback** do Argo CD não funciona com o sync automático ligado.
 
 ## Acesso ao banco
 

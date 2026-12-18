@@ -1,5 +1,5 @@
 # Ambiente de produção: http://localhost:8082
-# As tags das imagens e o versao-api.env são atualizados pelo workflow "Release".
+# As tags das imagens e o versao-api.env são atualizados pelo workflow "Deploy".
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: fab-io-prod
