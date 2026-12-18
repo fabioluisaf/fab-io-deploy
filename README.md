@@ -1,4 +1,4 @@
-# gerenciador-gastos-deploy
+# fab-io-deploy
 
 Manifests Kubernetes do ambiente de **produção** do Fab.io (a central de apps, o gerenciador de gastos e os alongamentos), aplicados pelo **Argo CD** (GitOps).
 Este repositório não é editado na mão no dia a dia: quem altera as tags das imagens é o workflow **Deploy** dos repositórios de código.
@@ -34,7 +34,7 @@ argocd/            Application do Argo CD (aplicada uma única vez)
 
 ### 1. GitHub
 
-1. Crie um **fine-grained personal access token** com acesso apenas ao repositório `gerenciador-gastos-deploy` e a permissão **Contents** com acesso **Read and write**.
+1. Crie um **fine-grained personal access token** com acesso apenas ao repositório `fab-io-deploy` e a permissão **Contents** com acesso **Read and write**.
 2. Nos repositórios `gerenciador-gastos`, `alongamentos-backend` e `fab-io-frontend-angular`, crie o secret `DEPLOY_TOKEN` com esse token (*Settings > Secrets and variables > Actions*).
 3. Depois do primeiro Build de cada repositório, deixe os pacotes públicos no GHCR (*perfil > Packages > pacote > Package settings > Change visibility*), para o cluster baixar as imagens sem credencial.
 4. (Opcional) Em *Settings > Environments > prod* do backend e do frontend, adicione você como *required reviewer* para exigir aprovação antes de cada deploy.

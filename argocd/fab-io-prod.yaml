@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/fabioluisaf/gerenciador-gastos-deploy.git
+    repoURL: https://github.com/fabioluisaf/fab-io-deploy.git
     targetRevision: main
     path: overlays/prod
   destination:
