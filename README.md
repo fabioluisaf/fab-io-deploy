@@ -1,6 +1,6 @@
 # fab-io-deploy
 
-Manifests Kubernetes do ambiente de **produção** do Fab.io (a central de apps, o gerenciador de gastos e os alongamentos), aplicados pelo **Argo CD** (GitOps).
+Manifests Kubernetes do ambiente de **produção** do Fab.io (a central de apps, o gerenciador de gastos, os alongamentos e os abastecimentos), aplicados pelo **Argo CD** (GitOps).
 Este repositório não é editado na mão no dia a dia: quem altera as tags das imagens é o workflow **Deploy** dos repositórios de código.
 
 - Namespace: `fab-io-prod`
@@ -25,7 +25,7 @@ Rodar o Deploy em uma tag antiga faz rollback para aquela versão.
 ## Estrutura
 
 ```
-base/              postgres (compartilhado), gastos-api e alongamentos-api (Spring Boot), web (nginx + Angular)
+base/              postgres (compartilhado), gastos-api, alongamentos-api e abastecimentos-api (Spring Boot), web (nginx + Angular)
 overlays/prod/     namespace, tags das imagens, perfil prod, porta 8082
 argocd/            Application do Argo CD (aplicada uma única vez)
 ```
@@ -35,7 +35,7 @@ argocd/            Application do Argo CD (aplicada uma única vez)
 ### 1. GitHub
 
 1. Crie um **fine-grained personal access token** com acesso apenas ao repositório `fab-io-deploy` e a permissão **Contents** com acesso **Read and write**.
-2. Nos repositórios `gerenciador-gastos`, `alongamentos-backend` e `fab-io-frontend-angular`, crie o secret `DEPLOY_TOKEN` com esse token (*Settings > Secrets and variables > Actions*).
+2. Nos repositórios `gerenciador-gastos`, `alongamentos-backend`, `abastecimentos-backend` e `fab-io-frontend-angular`, crie o secret `DEPLOY_TOKEN` com esse token (*Settings > Secrets and variables > Actions*).
 3. Depois do primeiro Build de cada repositório, deixe os pacotes públicos no GHCR (*perfil > Packages > pacote > Package settings > Change visibility*), para o cluster baixar as imagens sem credencial.
 4. (Opcional) Em *Settings > Environments > prod* do backend e do frontend, adicione você como *required reviewer* para exigir aprovação antes de cada deploy.
 
@@ -77,6 +77,12 @@ Alongamentos: database e usuário `alongamentos` no mesmo modelo (Secret `alonga
 
 ```bash
 kubectl -n fab-io-prod create secret generic alongamentos-api-identidade   --from-literal=USUARIOS_PERMITIDOS='<seu-login>'
+```
+
+Abastecimentos: database e usuário `abastecimentos` no mesmo modelo (Secret `abastecimentos-api-db`) e a identidade só com quem pode entrar (os dados não são separados por usuário):
+
+```bash
+kubectl -n fab-io-prod create secret generic abastecimentos-api-identidade   --from-literal=USUARIOS_PERMITIDOS='<seu-login>'
 ```
 
 As fotos dos alongamentos não ficam no git (licença do RepDB). Ficam no volume `alongamentos-imagens`; para enviar ou atualizar, com o pod no ar:

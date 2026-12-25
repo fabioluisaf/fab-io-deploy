@@ -1,0 +1,98 @@
+# Backend do app de abastecimentos. Acessado apenas de dentro do cluster (o frontend encaminha /api/abastecimentos).
+apiVersion: v1
+kind: Service
+metadata:
+  name: abastecimentos-api
+  labels:
+    app.kubernetes.io/name: abastecimentos-api
+spec:
+  selector:
+    app.kubernetes.io/name: abastecimentos-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: abastecimentos-api
+  labels:
+    app.kubernetes.io/name: abastecimentos-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: abastecimentos-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: abastecimentos-api
+    spec:
+      automountServiceAccountToken: false
+      # Aguarda o banco aceitar conexões antes de subir a API
+      initContainers:
+        - name: aguardar-banco
+          image: postgres:18-alpine
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432; do echo 'aguardando banco...'; sleep 2; done"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      containers:
+        - name: abastecimentos-api
+          image: ghcr.io/fabioluisaf/abastecimentos-api
+          # Perfil do Spring e versão exibida pela API (definidos em cada overlay)
+          envFrom:
+            - configMapRef:
+                name: abastecimentos-api-config
+            # Quem pode entrar (criado manualmente, fora do git)
+            - secretRef:
+                name: abastecimentos-api-identidade
+          env:
+            - name: PORTA_APP
+              value: "8080"
+            # -XX:-UseBASE64Intrinsics: mitigacao do Java4Shell (CVE-2026-114938)
+            - name: JAVA_OPTS
+              value: "-XX:MaxRAMPercentage=75 -XX:-UseBASE64Intrinsics"
+            - name: DB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: abastecimentos-api-banco
+                  key: DB_URL
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: abastecimentos-api-db
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: abastecimentos-api-db
+                  key: DB_PASSWORD
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 320Mi
+              ephemeral-storage: 64Mi
+            limits:
+              memory: 640Mi
+              ephemeral-storage: 256Mi

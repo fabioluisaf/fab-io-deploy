@@ -9,6 +9,7 @@ resources:
   - postgres.yaml
   - gastos-api.yaml
   - alongamentos-api.yaml
+  - abastecimentos-api.yaml
   - web.yaml
 
 configMapGenerator:
@@ -18,3 +19,6 @@ configMapGenerator:
   - name: alongamentos-api-banco
     literals:
       - DB_URL=jdbc:postgresql://postgres:5432/alongamentos
+  - name: abastecimentos-api-banco
+    literals:
+      - DB_URL=jdbc:postgresql://postgres:5432/abastecimentos
