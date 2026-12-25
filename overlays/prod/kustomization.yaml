@@ -13,7 +13,7 @@ images:
   - name: ghcr.io/fabioluisaf/abastecimentos-api
     newTag: 1.1.0
   - name: ghcr.io/fabioluisaf/gerenciador-gastos-web
-    newTag: 3.4.0
+    newTag: 3.5.0
 configMapGenerator:
   - name: gastos-api-config
     literals:
