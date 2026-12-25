@@ -11,7 +11,7 @@ images:
   - name: ghcr.io/fabioluisaf/alongamentos-api
     newTag: 1.3.2
   - name: ghcr.io/fabioluisaf/abastecimentos-api
-    newTag: 1.0.0
+    newTag: 1.1.0
   - name: ghcr.io/fabioluisaf/gerenciador-gastos-web
     newTag: 3.3.0
 configMapGenerator:
